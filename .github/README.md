@@ -17,7 +17,7 @@ anyone can make a theme, and each one can bring a different way of working.</p>
 </p>
 
 <p align="center">
-  <img src="/docs/images/whaybench.png" alt="Whaybench: the view panel in the middle showing what the agent made, with the conversation map, input, conversation and answer panels around it" width="900">
+  <img src="/docs/images/whaybench.png" alt="Whaybench Puella: separate windows for the conversation map, the view panel showing a page the agent made, and the answer, around a themed main window with a Claude Code and a Codex session" width="900">
 </p>
 
 ## Get started
