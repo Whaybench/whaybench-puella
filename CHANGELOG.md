@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-11-30
+
 ### Added
 - A skill for making themes with Claude Code comes with the context-map plugin (`/context-map:whaybench-theme`): every
   graphics feature of the theme format and how to use it, the shipped themes as examples, and how to build a walking
