@@ -40,7 +40,7 @@ it.
    curl -fsSL https://github.com/Whaybench/whaybench-puella/releases/latest/download/install.sh | sh
    ```
 
-   On Fedora (Silverblue and Kinoite too), Ubuntu, Debian, Arch, openSUSE, AlmaLinux and Rocky Linux it shows the command for the system packages it needs
+   On Fedora (Silverblue and Kinoite too), Ubuntu 26.04 or newer, Debian 13 or newer, Arch, openSUSE, AlmaLinux and Rocky Linux it shows the command for the system packages it needs
    (WebKitGTK, wl-clipboard, Firefox, fcitx5, an emoji font) and runs it with `sudo` once you answer `y`.
 
 2. Start it:

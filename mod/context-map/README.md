@@ -11,6 +11,10 @@ command, the same one Codex CLI uses.
 
 Whaybench types what it queues for a session into the session's tab; the plugin does not submit anything.
 
+- `skills/whaybench-theme`: a skill for making themes with Claude (the format's features and how to use them, the
+  shipped themes as examples, and how to build a walking story theme from (Test) Romeo and Juliet). Ask Claude to make
+  a theme, or call it as `/context-map:whaybench-theme`.
+
 ## Install
 
     claude plugin marketplace add Whaybench/whaybench-puella

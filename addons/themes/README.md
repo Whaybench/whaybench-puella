@@ -19,7 +19,8 @@ A theme is an add-on: one folder, one theme. Delete the folder and the theme and
   name. A theme does not set its own place.
 - `name` is in English; `names` gives it in other languages (`{ "ko": "..." }`). A language add-on can also translate it with the key `theme-<theme id>`, which comes first.
 
-The quickest way is to copy `flat/theme.json` and change it.
+The quickest way is to copy `flat/theme.json` and change it. With Claude Code, the `whaybench-theme` skill of the
+context-map plugin knows this format and the themes that come with Whaybench: ask Claude to make a theme.
 
 `whaybench theme check <folder>` checks a theme before it is used: text that does not read against its panel or
 title bar, files it names that are not there, and settings that cannot show fail.
@@ -78,6 +79,11 @@ Panel apps take their text and background from these.
 | `title_spacing` | Pixels added between the letters of the title bar text, 0 to 10: wide spacing reads lighter and more formal | `0` |
 | `terminal_font` | Font of the conversation terminals | `monospace` |
 | `terminal_size` | Its size in points, 6 to 32 | `12` |
+
+A theme can bring its fonts: `.ttf`, `.otf` or `.ttc` files in a `fonts/` folder of the theme. At its start Whaybench puts
+them in the person's font folder (`~/.local/share/fonts/whaybench/<theme id>/`), where the panels, the background
+apps and the view panel find them by name, and takes them away with the theme. Put each font's licence beside it; a
+font the theme names and does not bring is the system's, or the desktop's sans when it is not there.
 
 The terminals also take the panel colour (`frame.panel`) as their background and `text` as their text.
 
@@ -444,14 +450,16 @@ bars. Only the background and bottom layers are taken: a GTK4 app with gtk4-laye
 it names one, and is refused.
 
 A theme can bring the app itself: `"backdrop_app": { "command": "python3", "args": ["film.py", "earth.mp4"], "env":
-{ "LD_PRELOAD": "/usr/lib64/libgtk4-layer-shell.so.0" } }` under `frame` runs that program in the theme's folder, as
-the person, pointed at Whaybench's window, while the theme is in force; it is stopped when the theme changes and when
-Whaybench ends, and one that ends by itself is not started again until the theme or the program changes. It runs only
-after the person confirms it: choosing the theme from the menu shows the command and the folder first. Confirmed once,
-the theme is trusted and not asked about again, also when it changes. A changed program file is read when the program
+{ "LD_PRELOAD": "libgtk4-layer-shell.so.0" } }` under `frame` runs that program in the theme's folder, confined
+(below), pointed at Whaybench's window, while the theme is in force; it is stopped when the theme changes and when
+Whaybench ends, and one that ends by itself is not started again until the theme or the program changes. Confined, it
+runs at once, however the theme is chosen. One with `"network": true` runs only after the person confirms it, when
+choosing the theme from the menu (the theme's other programs run meanwhile, and the status line says the theme does
+not work properly until then); confirmed once, the theme is not asked about again, also when it changes. Without
+bubblewrap no program runs. A changed program file is read when the program
 next starts (the theme chosen after another one, or Whaybench started); a changed command, argument or variable starts
-it anew at once. The program runs in a process group of its own: what it starts is stopped with it, and it ends if Whaybench dies. Chosen any other
-way (`whaybench ctl theme`), an unconfirmed program does not run.
+it anew at once. What it starts is stopped with it, and it ends if Whaybench dies. Chosen any other way
+(`whaybench ctl theme`), a program asking for the network that is not confirmed does not run.
 
 With `area` (`[x, y, width, height]`, 0 to 1 across the window) only that part moves: the rest is drawn once, with
 `time` 0 and no pointer, and only the part is drawn again 30 times a second, so the screen, and the desktop under the
@@ -486,12 +494,11 @@ Its keys besides those of `frame.post`:
 ## `frame.backdrop_app`: a program behind the panels
 
 A program of the theme's that stands behind the panels as a wlr-layer-shell background app (a film, a page, a
-scene), run in the theme's folder while the theme is in force, and only once the person has confirmed it (see the
-backdrop shader above). A backdrop shader can draw it with `app(uv)`; without one that reads it, it takes the place of
+scene), run confined in the theme's folder while the theme is in force (see the backdrop shader above). A backdrop shader can draw it with `app(uv)`; without one that reads it, it takes the place of
 the theme's backdrop. Where no panel is, it takes the pointer.
 
-A list of up to 8 programs runs them all, started in that order, each in a group of its own, confirmed together and
-stopped together; what they show is one picture to `app(uv)`. Only the first is told `WHAYBENCH_BACKDROP_TABLE`: the
+A list of up to 8 programs runs them all, started in that order, each confined on its own, stopped together (the
+network confirmed once for all of them); what they show is one picture to `app(uv)`. Only the first is told `WHAYBENCH_BACKDROP_TABLE`: the
 table of `frame.backdrop_sprites` is one program's to write. Where they overlap, which lies on top is the programs'
 own doing (the wlr-layer-shell layer each asks for, and the order their windows come), not their place in the list:
 keep them apart, or draw what must lie over the rest in one of them.
@@ -501,9 +508,33 @@ keep them apart, or draw what must lie over the rest in one of them.
 | `command` | text | The program: a file of the theme's folder, or one on the system's PATH (`python3`) | required |
 | `args` | list of text | Its arguments | none |
 | `env` | name: text | Variables set for it (`LD_PRELOAD` for gtk4-layer-shell) | none |
+| `network` | `true` or `false` | It is given the computer's network (still confined otherwise), once the person confirms | `false` |
 
 It is told where to write the table of `frame.backdrop_sprites` in `WHAYBENCH_BACKDROP_TABLE`, and the language
 Whaybench shows (`en`, `ko`) in `WHAYBENCH_LANG`, to put its own words in it.
+
+It runs inside bubblewrap (`/usr/bin/bwrap`), as Flatpak apps do: an empty home folder, no network (with
+`network`, the computer's network and what names and certificates need), no other
+processes, a fresh `/tmp` of 256 MB at most, the system's `/usr`, fonts and graphics devices read-only, and its own variables only
+(those above, the theme's `env`, the language and the graphics settings Whaybench itself runs with). The screen comes
+as one connection already open (`WAYLAND_SOCKET`), used once: the program itself connects with it, and a helper it
+starts cannot connect again (run a second program as a second item of the list). It may draw behind the panels, never
+open a window, type into a tab, drag something onto a panel or be the input method. Of the files it sees:
+
+| Path | What | May write |
+|---|---|---|
+| the theme's folder, at its own path (the working folder) | the theme | no |
+| `$XDG_STATE_HOME` | its own state (positions, choices), kept between runs | yes |
+| `$WHAYBENCH_DATA_DIR/cache/theme-feed/focus.json` | the conversation in front: `{"sessionId", "state": "working"\|"waiting"\|"done"\|null, "title", "usage"}` (`sessionId` null while its tab has no session; `title` its name as the person, its map or Claude Code gave it, null without one), and `"agents": {"working", "waiting", "background"}`, how many agents work and wait across all sessions and how many subagents and handed-off tasks run | no |
+| `$WHAYBENCH_DATA_DIR/cache/theme-feed/net.json` | `{"bytes": n}`: what the computer has sent and received, renewed each second | no |
+| the folder of `WHAYBENCH_BACKDROP_TABLE` | the theme's own table of `frame.backdrop_sprites` (no other theme's) | yes |
+
+Whaybench writes the feed for themes alone; nothing else of its data folder is there: not the conversations or what
+was said in them, their maps, the projects or the person's files. A program given `network` shares the computer's
+network, so it also reaches services running on the computer itself: those on `localhost` and the local sockets
+that go by name only, such as the display server's or the session manager's. What it writes to its own folders is
+not limited. Without bubblewrap the program
+does not run and the log says so.
 
 ## `frame.backdrop_sprites`: pictures in space
 

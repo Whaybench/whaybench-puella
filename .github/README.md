@@ -49,7 +49,7 @@ Needs an x86-64 PC with Windows 11, or Windows 10 21H2 or newer. Setup stopped w
    whaybench
    ```
 
-Needs an x86-64 PC with a Wayland desktop, and [Claude Code](https://code.claude.com/docs) installed and signed in.
+Needs an x86-64 PC with a Wayland desktop (Ubuntu 26.04 or newer, Debian 13 or newer), and [Claude Code](https://code.claude.com/docs) installed and signed in.
 
 Ask your agent something and watch the map grow.
 

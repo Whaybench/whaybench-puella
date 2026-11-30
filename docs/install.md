@@ -21,9 +21,11 @@ Whaybench Puella and the basic [Whaybench](https://github.com/Whaybench/whaybenc
 computer has one of them at a time. Installing the other replaces the one you have. Both use the same folder for your
 projects and settings.
 
-The installer checks for GTK 4, WebKitGTK 6.0, `wl-clipboard`, Firefox and `fcitx5`. The Snap version of Firefox
+The installer checks for GTK 4, WebKitGTK 6.0, `wl-clipboard`, Firefox, `fcitx5` and bubblewrap (which confines the
+programs themes run). The Snap version of Firefox
 cannot open inside Whaybench. If packages are missing, the installer offers a package command on Fedora, Ubuntu,
-Debian, Arch, openSUSE, AlmaLinux and Rocky Linux.
+Debian, Arch, openSUSE, AlmaLinux and Rocky Linux. Ubuntu is supported from 26.04 and Debian from 13: earlier releases lack packages
+Whaybench and its themes need.
 
 On Ubuntu, if Firefox is missing or a Snap, the command also adds Mozilla's package source and prefers its Firefox. If
 no question appears, run the printed command yourself.
