@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-11-30
+
+### Changed
+- The input panel, while its tab is in front, stays above the other panels (settings windows and dialogs apart), so
+  what is typed always shows.
+
+### Fixed
+- A conversation panel that was closed opens again where it was, after a restart too, not in the top right corner.
+- A question card in the answer panel scrolls when it is taller than its room, and a divider between it and the answer
+  can be dragged; before, a card taller than a short panel was cut off.
+
 ## [0.1.2] - 2026-11-30
 
 ### Added
