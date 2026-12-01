@@ -5,6 +5,46 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-01
+
+### Changed
+- Projects are now called Briefsafes everywhere: the panel, its messages, the agents' instructions and the documents.
+  The command `whaybench-project` is now `whaybench-briefsafe`, the data folder `projects/` is `briefsafes/` and the
+  template add-ons' `addons/project-docs/` is `addons/briefsafe-docs/`. Data from before is moved at the first start,
+  and a Briefsafe's own data when it is next logged in.
+
+### Removed
+- Projects of the older kind, without a folder of their own: sub-projects, `new --plain` and `--parent`, `move`,
+  `tree` and `convert`, and the host's projects in **Reflect in project**.
+
+### Added
+- **+ Document** in an open Briefsafe: a document from one of the templates it copied when it was made, as the
+  older kind of project had.
+
+## [0.1.4] - 2026-11-30
+
+### Added
+- An Antigravity CLI (`agy`) add-on: conversations with the map, the session list, saved answers and question
+  cards in the answer panel, and its context and plan usage (agy's status line and the notifications panel). Each
+  Antigravity tab installs its agy plugin first. In a Briefsafe project, agy runs in the container, without its own
+  sandbox, and signs in there. A first prompt from the input panel waits until agy waits for input.
+- A project's Sessions tab says how to paste in a terminal (Ctrl+Shift+V), for an agent's sign-in code.
+- An agent add-on's `setup`: a command run before each tab starts the agent, on the host or in the project's
+  container. A Briefsafe container gets every agent add-on's program, not only Claude Code's and Codex's.
+- An agent add-on's `args`, `resume` and `prompt` can name the Whaybench program and data folder with `{exe}` and
+  `{data}`, as its settings templates can: for an agent whose permissions are given on its command line.
+
+### Fixed
+- A hidden conversation opened again is listed again at once, for an agent that runs no hook before its first
+  prompt (Antigravity) too.
+- `whaybench-view --help` and `whaybench-files --help` print their usage on standard output and succeed; they
+  exited with an error, so an agent took the help for a failure.
+- An add-on a new version brings to a Whaybench used before comes with all its files; before, only its first file
+  came.
+- The folders an agent's sandbox may write in (`ask`, `cache/subagents`) are made at start, not only once a Codex tab
+  has opened.
+- A hook that runs through an add-on's Python script notes the agent itself as the session's process, not the script.
+
 ## [0.1.3] - 2026-11-30
 
 ### Changed
