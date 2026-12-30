@@ -164,7 +164,8 @@ exception is yours to choose: a map style that needs more than the map holds has
 
 ## Feedback
 
-Bug reports and ideas are welcome in [Issues](https://github.com/Whaybench/whaybench-puella/issues).
+Bug reports and ideas are welcome in [Issues](https://github.com/Whaybench/whaybench-puella/issues), or by email at
+[support@dataocyan.com](mailto:support@dataocyan.com).
 
 ## Support
 

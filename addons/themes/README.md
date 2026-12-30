@@ -516,7 +516,7 @@ Whaybench shows (`en`, `ko`) in `WHAYBENCH_LANG`, to put its own words in it.
 It runs inside bubblewrap (`/usr/bin/bwrap`), as Flatpak apps do: an empty home folder, no network (with
 `network`, the computer's network and what names and certificates need), no other
 processes, a fresh `/tmp` of 256 MB at most, the system's `/usr`, fonts and graphics devices read-only, and its own variables only
-(those above, the theme's `env`, the language and the graphics settings Whaybench itself runs with). The screen comes
+(those above, the theme's `env`, the language, `WHAYBENCH_SOUND` and the graphics settings Whaybench itself runs with). The screen comes
 as one connection already open (`WAYLAND_SOCKET`), used once: the program itself connects with it, and a helper it
 starts cannot connect again (run a second program as a second item of the list). It may draw behind the panels, never
 open a window, type into a tab, drag something onto a panel or be the input method. Of the files it sees:
@@ -535,6 +535,28 @@ network, so it also reaches services running on the computer itself: those on `l
 that go by name only, such as the display server's or the session manager's. What it writes to its own folders is
 not limited. Without bubblewrap the program
 does not run and the log says so.
+
+### Sound
+
+A program has no way to the sound server: through it, it could hear the microphone and load the server's modules,
+which reach past the confinement. It asks Whaybench instead, on a second connection already open, the file
+descriptor in `WHAYBENCH_SOUND`: one line of JSON each, `{"play": FILE, "volume": 0 to 1}` (`volume` optional, 1).
+`FILE` is a file of the theme's folder, named from it (`sounds/bell.ogg`) or whole, or one the program wrote to its
+own state folder, named under `/state` (`/state/said.wav`); the path is checked when it is asked for, and one that
+leads anywhere else through a link, or any other file, is not played (the log says so for a program's first such ask).
+Whaybench plays it with PulseAudio's player (`paplay`) when a PulseAudio server answers, PipeWire's serving one too,
+else PipeWire's (`pw-play`), in any format the player reads (WAV, OGG, FLAC). Up to four play at once and one starts
+each 50 ms at most: one asked for beyond that is dropped. The volume is times the theme's sound volume
+(`frame.sounds.volume`, which a theme may give without any turn sound; 50 without one) as it is at the moment of the
+ask, so nothing plays while the person has it at 0. What plays stops with the theme's programs, and with a program
+that ends. A sound made as it goes (a synthesiser, speech read out while it is made) is written to a file first and
+then asked for. A line is 4 KB at most: a longer one is dropped.
+
+```python
+import json, os
+sound = os.fdopen(int(os.environ["WHAYBENCH_SOUND"]), "w", buffering=1)
+sound.write(json.dumps({"play": "sounds/bell.ogg", "volume": 0.6}) + "\n")
+```
 
 ## `frame.backdrop_sprites`: pictures in space
 
@@ -763,14 +785,14 @@ memory on the graphics card and a little more each frame.
 
 Sound files of the theme's folder (`.wav`, `.oga`, `.ogg`, `.flac`), played when the chosen conversation's agent
 starts a turn, ends one, or comes to wait on the person, as a sound theme names its events (freedesktop's sound
-theme specification). Choosing another conversation plays nothing. Played with `pw-play`, else `paplay`.
+theme specification). Choosing another conversation plays nothing. Played as the programs' sounds are (see Sound).
 
 | Key | Value | Meaning | Default |
 |---|---|---|---|
 | `turn_start` | file name | The agent starts a turn (not when it works on after a question or a permission) | none |
 | `turn_end` | file name | The agent has finished | none |
 | `waiting` | file name | The agent waits on the person (a question, a permission) | none |
-| `volume` | 0 to 100 | How loud; 0 silent. Offer it in `settings` (`frame.sounds.volume`) | 50 |
+| `volume` | 0 to 100 | How loud, the programs' sounds too; 0 silent. Offer it in `settings` (`frame.sounds.volume`) | 50 |
 
 ## `settings`: what the theme offers to set
 

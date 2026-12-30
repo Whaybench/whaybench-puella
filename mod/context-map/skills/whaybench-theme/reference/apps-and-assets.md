@@ -77,6 +77,7 @@ How to build one well:
 - A depth map: an image edit of the picture ("same framing, greyscale, white near, each thing one smooth tone, clean
   silhouettes, no texture"); lay it over the picture at half strength to check that things line up.
 - Sounds can be synthesised with ffmpeg (`aevalsrc` decaying sines for a bell, `anoisesrc` filtered for a page).
+- A program plays a sound by asking Whaybench on the connection in `WHAYBENCH_SOUND` (a line of JSON, `{"play": "sounds/x.ogg", "volume": 0.6}`): a file of the theme's folder or one it wrote under `/state`; it has no sound server of its own. See "Sound" in `addons/themes/README.md`.
 - Characters: see "Original characters" in SKILL.md. Ask first for one design sheet (the character in three poses,
   same scale, not touching); it is the reference every later job attaches and the truth when frames disagree.
 - A figure meant to move or be dragged: generate it alone on a flat key colour in the scene's camera and framing, and

@@ -5,6 +5,93 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.11] - 2026-12-31
+
+### Added
+- Questions Codex asks while it works on (`request_user_input_async`) show as cards in the answer panel
+  too, one a question, also those answered in words only. The answer goes to Codex at once, in its own form, and its
+  terminal takes the question off; answered in the terminal, the card goes. A card stays after Codex's turn ends, when
+  the terminal's list is gone, until it is answered or closed or you send a new request. It comes to the front without
+  taking the keyboard and holds up no other conversation's message.
+- Several questions and permission requests waiting are cards side by side in the answer panel, with numbered labels at
+  the right to choose between them; one not looked at yet is filled. Before, each waited behind the card shown.
+- Apps inside are offered fifo-v1, so a game drawn with Vulkan (Godot, for one) has its pictures shown in order, one a
+  frame. While the window is minimized, the pictures queued this way go on at about 10 a second, so an app waiting for
+  their turn does not hang.
+
+### Fixed
+- The D-Bus library the keyring is reached with (zbus) is 6.10.0: a message from another program on the bus could cut
+  Whaybench off from it or use up its memory (RUSTSEC-2026-0724, RUSTSEC-2026-0740).
+- Antigravity stopped with Esc no longer counts as working: agy runs no hook then, so what was sent to the conversation
+  next waited until a turn begun in its terminal ended. Its status line now settles the turn.
+
+## [0.1.10] - 2026-12-23
+
+### Added
+- The input panel remembers the last 20 texts sent to each conversation, from the moment Enter is pressed, also
+  when one did not reach it: ↑ in an empty field brings back the last one, again ↑ an older one, ↓ a newer one. They
+  are kept in memory only, and a Briefsafe's go when it locks.
+
+### Fixed
+- In a long conversation (a transcript of GBs, such as one with many pictures), a request from the input panel no
+  longer waits until a later turn: the end of a turn reads at most the last 64 MB of the transcript, so it is marked
+  done in time.
+
+### Security
+- serde_json is updated to 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659).
+
+## [0.1.9] - 2026-12-17
+
+### Changed
+- Whaybench no longer starts Codex with `--sandbox workspace-write`, so the sandbox and approvals set in the Codex
+  settings of Whaybench's data folder (`codex/config.toml`, not `~/.codex`) are no longer overridden. Codex itself
+  starts a folder it has not been told to trust read-only: there it asks before editing files and before Whaybench's
+  commands (`whaybench-view` and the others) write their requests, until the folder is trusted.
+
+### Fixed
+- Codex's context and plan usage are read after each tool it runs, so they change while it works, not only when its
+  turn ends.
+- An agent's tab no longer closes by itself when its window is narrowed with a wide letter (Korean, Chinese,
+  Japanese) at the end of a line: the terminal relay's screen library (vt100) is updated to 0.18.
+
+## [0.1.8] - 2026-12-10
+
+### Added
+- A theme's program can play sounds: it asks Whaybench on the connection in `WHAYBENCH_SOUND` to play a file of
+  the theme's folder or of its own state folder. It still has no way to the sound server, its microphone or modules.
+
+### Fixed
+- A panel's right-click menu, once closed, no longer stays on the screen of a panel moved out onto the WSLg desktop.
+
+## [0.1.7] - 2026-12-06
+
+### Fixed
+- A panel's right-click menu no longer has WebKit's Back, Forward, Stop and Reload, which moved in the page's own
+  history, not the answer panel's; a right-click on nothing opens no menu. Copy Link with Highlight on a selection
+  shows in the chosen language.
+
+## [0.1.6] - 2026-12-04
+
+### Added
+- Whaybench → About → Contact Whaybench: a new mail to support@dataocyan.com with the version and system filled in,
+  in the mail service the browser panel uses, else in Gmail. The address is in the README too.
+
+### Fixed
+- A turn stopped with Esc is settled at once: text sent from the input panel goes in then, not a minute later, and
+  the turn's permission and question cards leave the answer panel.
+- An open menu (such as the answer panel's right-click menu) closes when Whaybench's window loses the focus; a press
+  in another window of the desktop left it on the screen.
+- Answer panel: an answered question card no longer stays in memory.
+- Answer panel: a question card taller than its room shows its scrollbar all the time, not only while the
+  pointer moves.
+- Answer panel: a long choice on a question card wraps in a narrow panel rather than being cut at the right edge.
+- Answer panel: Enter in a question card's line for another answer sends the letter still being composed too, and Enter
+  on an option of a several-choice question sends what is checked, without checking that option again.
+
+### Removed
+- The one-time move of data from before the name Briefsafe (`projects/`, `addons/project-docs/`): the previous
+  release made it.
+
 ## [0.1.5] - 2026-12-01
 
 ### Changed
